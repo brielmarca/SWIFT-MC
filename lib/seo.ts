@@ -2,7 +2,7 @@ import "server-only";
 import type { Metadata } from "next";
 
 export const SITE_NAME = "SwiftMC";
-export const SITE_DESCRIPTION = "Rede brasileira de Minecraft Survival com economia, proteção de terrenos e uma comunidade ativa.";
+export const SITE_DESCRIPTION = "SwiftMC (Swift MC) é um servidor brasileiro de Minecraft Java Survival com economia, proteção de terrenos, mcMMO e uma comunidade ativa.";
 const DEFAULT_SITE_URL = "https://swiftmc.com.br";
 
 /** Public HTTPS origin only; never inferred from request or deployment headers. */
@@ -99,8 +99,23 @@ export function publicPageMetadata(path: keyof typeof PUBLIC_PAGES): Metadata {
   const metadata = createPageMetadata({ ...PUBLIC_PAGES[path], path });
   // Next.js does not apply the root layout's template to its index page.
   // An absolute homepage title also avoids double branding in vinext.
-  if (path === "/") metadata.title = { absolute: `${PUBLIC_PAGES[path].title} | ${SITE_NAME}` };
+  if (path === "/") {
+    const title = "SwiftMC | Servidor Minecraft Survival Brasil";
+    metadata.title = { absolute: title };
+    if (metadata.openGraph) metadata.openGraph.title = title;
+    if (metadata.twitter) metadata.twitter.title = title;
+  }
   return metadata;
+}
+
+export function homeStructuredData() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", "@id": siteUrl("/#website"), url: siteUrl("/"), name: SITE_NAME, alternateName: ["Swift MC", "swiftmc.com.br"], inLanguage: "pt-BR", publisher: { "@id": siteUrl("/#organization") } },
+      { "@type": "Organization", "@id": siteUrl("/#organization"), name: SITE_NAME, alternateName: "Swift MC", url: siteUrl("/"), logo: siteUrl(BRAND_IMAGE.src) },
+    ],
+  };
 }
 
 export const rootMetadata: Metadata = {
