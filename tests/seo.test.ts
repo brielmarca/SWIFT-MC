@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { BRAND_IMAGE, createPageMetadata, getSiteUrl, PUBLIC_PAGES, publicPageMetadata, rootMetadata, siteUrl } from "@/lib/seo";
+import { BRAND_IMAGE, createPageMetadata, getSiteUrl, homeStructuredData, PUBLIC_PAGES, publicPageMetadata, rootMetadata, siteUrl } from "@/lib/seo";
 import sitemap from "@/app/sitemap";
 import robots from "@/app/robots";
 import manifest from "@/app/manifest";
@@ -15,7 +15,7 @@ test("canonical origin rejects local, private, malformed and credential-bearing 
   }
   assert.equal(getSiteUrl(" https://www.swiftmc.com.br/ ").href, "https://www.swiftmc.com.br/");
   assert.deepEqual(rootMetadata.title, { default: "SwiftMC", template: "%s | SwiftMC" });
-  assert.deepEqual(publicPageMetadata("/").title, { absolute: "Survival Minecraft | SwiftMC" });
+  assert.deepEqual(publicPageMetadata("/").title, { absolute: "SwiftMC | Servidor Minecraft Survival Brasil" });
 });
 
 test("configured origin is used consistently without losing dynamic route segments", (context) => {
@@ -77,4 +77,17 @@ test("manifest references existing artwork with its actual dimensions and robots
   const png = readFileSync(new URL(`../public${BRAND_IMAGE.src}`, import.meta.url));
   assert.equal(identity.icons?.[0].sizes, `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`);
   assert.deepEqual(robots().rules, { userAgent: "*", allow: "/", disallow: ["/api/"] });
+});
+
+ test("homepage communicates a consistent brand identity", () => {
+  const metadata = publicPageMetadata("/");
+  const title = "SwiftMC | Servidor Minecraft Survival Brasil";
+  assert.deepEqual(metadata.title, { absolute: title });
+  assert.equal(metadata.openGraph?.title, title);
+  assert.equal(metadata.twitter?.title, title);
+  const graph = homeStructuredData()["@graph"];
+  assert.equal(graph[0].name, "SwiftMC");
+  assert.deepEqual(graph[0].alternateName, ["Swift MC", "swiftmc.com.br"]);
+  assert.equal(graph[0].url, siteUrl("/"));
+  assert.equal(graph[1].name, "SwiftMC");
 });
